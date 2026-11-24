@@ -113,9 +113,9 @@ export default class TechWatch extends View {
       .child(div().text_size(11.5).text_color(this.error ? t.blocked : t.dim).child(this.error ??
         "Claude écrit un nouveau digest dans un onglet, puis te demande s'il faut le garder (commit et push). Avec une date : les articles depuis ce jour ; avec une orientation : ceux-là d'abord."))
       .child(h_flex().flex_1().min_h(0).items_stretch().gap(14) // h_flex centers its items: the columns must fill the height
-        .child(v_flex().id("tw-list").w(130).flex_none().min_h(0).gap(2).overflow_y_scroll()
+        .child(v_flex().id("tw-list").w(130).flex_none().min_h(0).gap(2).overflow_y_scrollbar()
           .children(this.dates.length ? this.dates.map(row) : [div().text_size(12).text_color(t.dim).child("Aucun digest")]))
-        .child(v_flex().id("tw-digest").flex_1().min_w(0).min_h(0).px(16).py(12).gap(16).rounded(8).bg(t.background).overflow_y_scroll()
+        .child(v_flex().id("tw-digest").flex_1().min_w(0).min_h(0).px(16).py(12).gap(16).rounded(8).bg(t.background).overflow_y_scrollbar()
           .text_size(13).children(sectionsOf(this.content).map((section, i) => this.section(section, i, t)))));
   }
 
