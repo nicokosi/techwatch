@@ -4,11 +4,16 @@
 // whether to keep it. 👍/👎 under each item go to reactions.jsonl, which /profil reads.
 
 import { View, div } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input, TextView } from "gpui-base";
+import { v_flex, h_flex, InputState, Input, TextView, Scrollbar } from "gpui-base";
 import { run, props, closeOverlay, theme, exec, appHome, readTextFile, spaces } from "herdr";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ITEM_RE = /^## \d+\. \[(.+)\]\((\S+)\)\s*$/m; // URLs hold no space, but may hold parentheses
+
+// overflow_*_scrollbar() follows the theme, which hides the bar until a scroll; a paired bar can always show.
+const scrollArea = (id, content) => v_flex().relative().min_h(0)
+  .child(content.id(id).size_full().overflow_y_scroll())
+  .child(Scrollbar.vertical(id).mode("always").absolute().inset_0());
 
 // The digest cut at its `## ` headings: items carry their title and URL, so they can be voted on.
 const sectionsOf = (text) => text.split(/\n(?=## )/).map((part) => {
@@ -113,10 +118,10 @@ export default class TechWatch extends View {
       .child(div().text_size(11.5).text_color(this.error ? t.blocked : t.dim).child(this.error ??
         "Claude écrit un nouveau digest dans un onglet, puis te demande s'il faut le garder (commit et push). Avec une date : les articles depuis ce jour ; avec une orientation : ceux-là d'abord."))
       .child(h_flex().flex_1().min_h(0).items_stretch().gap(14) // h_flex centers its items: the columns must fill the height
-        .child(v_flex().id("tw-list").w(130).flex_none().min_h(0).gap(2).overflow_y_scrollbar()
-          .children(this.dates.length ? this.dates.map(row) : [div().text_size(12).text_color(t.dim).child("Aucun digest")]))
-        .child(v_flex().id("tw-digest").flex_1().min_w(0).min_h(0).px(16).py(12).gap(16).rounded(8).bg(t.background).overflow_y_scrollbar()
-          .text_size(13).children(sectionsOf(this.content).map((section, i) => this.section(section, i, t)))));
+        .child(scrollArea("tw-list", v_flex().gap(2)
+          .children(this.dates.length ? this.dates.map(row) : [div().text_size(12).text_color(t.dim).child("Aucun digest")])).w(130).flex_none())
+        .child(scrollArea("tw-digest", v_flex().px(16).py(12).gap(16).rounded(8).bg(t.background)
+          .text_size(13).children(sectionsOf(this.content).map((section, i) => this.section(section, i, t)))).flex_1().min_w(0)));
   }
 
   section(section, i, t) {
