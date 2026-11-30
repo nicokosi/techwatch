@@ -110,7 +110,8 @@ ranks new items against your latest votes, within what `profil.md` allows. Now a
 For [Herdr](https://herdr.dev) users, `herdr/techwatch/` is a mod that opens as a dialog:
 the digests on the left, the selected one rendered on the right, and a field to start a
 run, with an optional start date and focus: Claude writes the digest in a new tab, then asks
-whether to keep it. Each item has 👍/👎 buttons that record your reactions.
+whether to keep it. Each item has 👍/👎 buttons that record your reactions. The search
+field lists the items of every digest that hold its text, ignoring case and accents.
 
 ![The TechWatch dialog in Herdr: digests by date on the left, the selected digest on the right](docs/herdr-mod.png)
 
