@@ -2,6 +2,7 @@
 // Opened as a dialog by mod.open:techwatch (ctrl-shift-d). Starting a run opens Claude on
 // /veille in a tab, from the given date on and with the given focus if any; Claude asks
 // whether to keep it. 👍/👎 under each item go to reactions.jsonl, which /profil reads.
+// The search field lists the items of every digest that hold its text.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, TextView, Scrollbar } from "gpui-base";
@@ -20,6 +21,16 @@ const sectionsOf = (text) => text.split(/\n(?=## )/).map((part) => {
   const m = part.match(ITEM_RE);
   return { text: part, title: m?.[1], url: m?.[2] };
 });
+
+// Case and accents ignored: "sante" finds "santé".
+const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// The voteable items of every digest, newest digest first, whose text holds the query.
+const matchesOf = (digests, query) => {
+  const q = fold(query.trim());
+  return digests.flatMap(({ date, text }) => sectionsOf(text)
+    .filter((s) => s.url && fold(s.text).includes(q)).map((s) => ({ ...s, date })));
+};
 
 // reactions.jsonl: one vote per line, the last one on a URL counts (see techwatch/reactions.py).
 const votesOf = (text) => {
@@ -41,6 +52,9 @@ export default class TechWatch extends View {
     this.input.on("submit", (_e, cx) => this.launch(cx));
     this.focus = InputState.new({ placeholder: "Orientation, optionnelle : regarde en particulier le monitoring Java" });
     this.focus.on("submit", (_e, cx) => this.launch(cx));
+    this.search = InputState.new({ placeholder: "Rechercher dans tous les digests" });
+    this.search.on("change", (_e, cx) => this.loadAll(cx));
+    this.all = null; // every digest's text, read on the first search
     this.repo = null;
     this.votes = {};
     cx.spawn(async (cx) => {
@@ -53,6 +67,17 @@ export default class TechWatch extends View {
       if (r.code !== 0) this.error = `Pas de digests dans ${this.repo}/digests`;
       cx.notify();
       if (this.dates.length) await this.open(this.dates[0], cx);
+    });
+  }
+
+  loadAll(cx) {
+    cx.notify();
+    if (this.all || !this.repo || !this.search.value().trim()) return;
+    this.all = [];
+    cx.spawn(async (cx) => {
+      this.all = await Promise.all(this.dates.map(async (date) =>
+        ({ date, text: await readTextFile(`${this.repo}/digests/${date}.md`).catch(() => "") })));
+      cx.notify();
     });
   }
 
@@ -119,6 +144,7 @@ export default class TechWatch extends View {
     return v_flex().size_full().overflow_hidden().p(18).gap(14).bg(t.popover).text_color(t.foreground)
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().child("Veille"))
+        .child(Input.new(this.search).w(280).flex_none().h(30).px(10).mr(12).rounded(8).border_1().border_color(t.input).bg(t.background).text_size(12.5))
         .child(div().text_size(11).text_color(t.dim).child("Esc")))
       .child(h_flex().gap(8).items_center()
         .child(Input.new(this.input).w(300).flex_none().h(34).px(10).rounded(8).border_1().border_color(t.input).bg(t.background).text_size(12.5))
@@ -130,18 +156,28 @@ export default class TechWatch extends View {
         .child(scrollArea("tw-list", v_flex().gap(2)
           .children(this.dates.length ? this.dates.map(row) : [div().text_size(12).text_color(t.dim).child("Aucun digest")])).w(130).flex_none())
         .child(scrollArea("tw-digest", v_flex().px(16).py(12).gap(16).rounded(8).bg(t.background)
-          .text_size(13).children(sectionsOf(this.content).map((section, i) => this.section(section, i, t)))).flex_1().min_w(0)));
+          .text_size(13).children(this.digestView(t))).flex_1().min_w(0)));
   }
 
-  section(section, i, t) {
+  digestView(t) {
+    const query = this.search.value().trim();
+    if (!query) return sectionsOf(this.content).map((section, i) => this.section(section, `${this.selected}-${i}`, t));
+    const found = matchesOf(this.all ?? [], query);
+    if (!found.length) return [div().text_size(12).text_color(t.dim).child(this.all?.length ? "Aucun résultat" : "Recherche…")];
+    return found.map((section, i) => v_flex().gap(2)
+      .child(div().text_size(11).text_color(t.dim).child(section.date.replace(/-(\d{2})(\d{2})$/, " $1:$2")))
+      .child(this.section(section, `found-${section.date}-${i}`, t)));
+  }
+
+  section(section, key, t) {
     const chip = (vote, glyph, color) => {
       const on = this.votes[section.url] === vote;
-      return h_flex().id(`tw-vote-${this.selected}-${i}-${vote}`).h(24).px(8).items_center().rounded(6).cursor_pointer()
+      return h_flex().id(`tw-vote-${key}-${vote}`).h(24).px(8).items_center().rounded(6).cursor_pointer()
         .border_1().border_color(on ? t[color] : t.border).bg(on ? t[color] + "26" : t.background)
         .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.vote(section, vote, cx)).child(glyph);
     };
     return v_flex().gap(4)
-      .child(TextView.markdown(`tw-md-${this.selected}-${i}`, section.text).selectable(true))
+      .child(TextView.markdown(`tw-md-${key}`, section.text).selectable(true))
       .when(Boolean(section.url), (el) => el.child(h_flex().gap(6)
         .child(chip(1, "👍", "done"))
         .child(chip(-1, "👎", "blocked"))));
