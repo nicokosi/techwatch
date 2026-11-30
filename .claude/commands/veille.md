@@ -40,6 +40,10 @@ Write a tech watch digest. Arguments: $ARGUMENTS
 > <N> articles parcourus sur <feeds_ok> sources · <K> retenus
 > Orientation : <the focus, only when one was given>
 
+## À faire
+
+- **<repository>** : <library> <version> touché par <the flaw, e.g. CVE-2026-1234> (item <n>) : <the action, e.g. passer en 4.2.1>
+
 ## 1. [<title, translated to French if it is in English>](<url>)
 
 *<source> · <category> · <publication date>*
@@ -52,6 +56,11 @@ type, an action to take.>
 ## 2. ...
 ```
 
+   Write the `## À faire` section only when `techwatch-stack` printed a repository using
+   a version hit by a vulnerability you kept: one line per repository, the most severe
+   first, with only versions and repositories it printed. Without one, leave the whole
+   section out, never write "rien à faire". Releases and deprecations stay in
+   "Pourquoi pour toi".
    If some feeds failed, end with a `## Sources en échec` section listing their URL and
    error, so they can be fixed in `sources.md`.
 6. With `--unattended` in the arguments, nobody is there to answer: print only the path of
