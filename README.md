@@ -99,7 +99,7 @@ reason to keep your copy private.
 
 Every digest item can get a 👍 or a 👎 (from the Herdr mod, or
 `uv run techwatch-react 1 <url>`; `-1` for 👎, `0` to take it back). Votes go to
-`reactions.jsonl`, one line each, versioned with the rest. Now and then, run
+`reactions.jsonl`, one line each, committed along with the next digest kept. Now and then, run
 `claude "/profil"`: Claude looks for patterns in the votes, proposes the smallest edits to
 `profil.md` that explain them, applies the ones you pick and commits them.
 
@@ -123,7 +123,8 @@ Then bind a key in `~/.config/herdr-app/keys.json`, under `global`:
 
 - **Permissions.** `.claude/settings.json` lets `/veille` run the fetcher and
   `scripts/keep.sh`, read files, edit `digests/` and fetch web pages. Nothing else runs
-  without a prompt, and `keep.sh` commits nothing but an existing file of `digests/`.
+  without a prompt, and `keep.sh` commits nothing but an existing file of `digests/` and
+  `reactions.jsonl`.
 - **History drives the dedup.** Renaming or rewriting old digests changes what gets
   proposed next.
 - **Reddit** answers 404 to anonymous feeds since November 2026; it would need its
