@@ -43,6 +43,7 @@ src/techwatch/stack.py      which repositories use a library, image or runtime (
 .claude/settings.json       permissions that let `claude -p` run unattended
 scripts/daily.sh            runs `/veille --unattended` headless, then keeps the digest
 scripts/keep.sh             commits and pushes one digest (daily.sh, and /veille on request)
+scripts/require-main.sh     stops daily.sh and keep.sh off main, so digests never land on a branch
 deploy/systemd/             user service and timer
 herdr/techwatch/            Herdr mod: browse digests, start a run
 ```

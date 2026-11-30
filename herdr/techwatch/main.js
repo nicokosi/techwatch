@@ -91,10 +91,19 @@ export default class TechWatch extends View {
     const focus = this.focus.value().trim();
     const argv = ["claude", ["/veille", date, focus].filter(Boolean).join(" ")];
     const tab = date ? `veille depuis ${date}` : "veille";
-    closeOverlay(props().overlay);
-    const space = spaces().find((s) => s.folder === this.repo);
-    if (space) run("tab.new", { space: space.id, name: tab, folder: this.repo, argv });
-    else run("space.new", { name: "TechWatch", folder: this.repo, tab, argv });
+    cx.spawn(async (cx) => {
+      // keep.sh only commits on main; uncommitted changes follow the switch unless they conflict.
+      const r = await exec("git", ["-C", this.repo, "switch", "main"]).catch((e) => ({ code: -1, stderr: String(e) }));
+      if (r.code !== 0) {
+        this.error = `Passage sur main impossible : ${(r.stderr || r.stdout || "").trim().split("\n").pop()}`;
+        cx.notify();
+        return;
+      }
+      closeOverlay(props().overlay);
+      const space = spaces().find((s) => s.folder === this.repo);
+      if (space) run("tab.new", { space: space.id, name: tab, folder: this.repo, argv });
+      else run("space.new", { name: "TechWatch", folder: this.repo, tab, argv });
+    });
   }
 
   render(_cx) {

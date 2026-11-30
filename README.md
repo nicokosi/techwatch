@@ -29,6 +29,8 @@ sources.md ──> techwatch-fetch ──> JSON of new items ──> /veille (Cl
    first asks whether to keep the digest; the daily job, `scripts/daily.sh`, keeps it
    without asking. A systemd user timer runs the daily job at 08:00, catches up at the
    next boot when the machine was off, and skips the day if a digest already exists.
+   Both scripts stop when the clone is not on `main`; the Herdr mod switches to `main`
+   before it starts a run.
 
 The digest and the profile are in French. Change the language in
 `.claude/commands/veille.md`.

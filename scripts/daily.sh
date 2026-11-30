@@ -12,6 +12,8 @@ if [[ "${1:-}" == "--once" ]]; then
     shift
 fi
 since="${1:-}"
+# Before the run: a digest written off main could not be kept.
+source scripts/require-main.sh
 
 if $once && compgen -G "digests/$(date +%F)*.md" >/dev/null; then
     echo "today already has a digest"
