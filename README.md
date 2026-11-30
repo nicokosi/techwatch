@@ -99,7 +99,8 @@ reason to keep your copy private.
 
 Every digest item can get a 👍 or a 👎 (from the Herdr mod, or
 `uv run techwatch-react 1 <url>`; `-1` for 👎, `0` to take it back). Votes go to
-`reactions.jsonl`, one line each, committed along with the next digest kept. Now and then, run
+`reactions.jsonl`, one line each, committed along with the next digest kept. Each run
+ranks new items against your latest votes, within what `profil.md` allows. Now and then, run
 `claude "/profil"`: Claude looks for patterns in the votes, proposes the smallest edits to
 `profil.md` that explain them, applies the ones you pick and commits them.
 

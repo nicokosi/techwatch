@@ -13,6 +13,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from techwatch.reactions import voted_titles
+
 ATOM = "{http://www.w3.org/2005/Atom}"
 RSS1 = "{http://purl.org/rss/1.0/}"
 DC = "{http://purl.org/dc/elements/1.1/}"
@@ -179,7 +181,13 @@ def fetch_all(sources: list[tuple[str, str]]):
         return list(pool.map(lambda s: fetch_one(*s), sources))
 
 
-def collect(sources_file: Path, digests: Path, now: datetime, since: datetime | None = None) -> dict:
+def collect(
+    sources_file: Path,
+    digests: Path,
+    now: datetime,
+    since: datetime | None = None,
+    reactions: Path = Path("reactions.jsonl"),
+) -> dict:
     since = since or window_start(digests, now)
     seen = seen_urls(digests)
     items, failures, scanned = [], [], 0
@@ -199,6 +207,7 @@ def collect(sources_file: Path, digests: Path, now: datetime, since: datetime | 
         "feeds_ok": scanned,
         "feeds_failed": failures,
         "covered_stories": covered_stories(digests, now),
+        **voted_titles(reactions),
         "digest": str(digests / f"{now.astimezone():%Y-%m-%d-%H%M}.md"),
         "items": sorted(items, key=lambda i: (i["category"], i["published"])),
     }
