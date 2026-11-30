@@ -100,3 +100,11 @@ def test_collect_names_the_digest_after_the_local_time(tmp_path: Path):
     now = datetime(2026, 11, 17, 6, 5, tzinfo=UTC)
     digest = collect(tmp_path / "sources.md", tmp_path, now)["digest"]
     assert digest == str(tmp_path / f"{now.astimezone():%Y-%m-%d-%H%M}.md")
+
+
+def test_collect_passes_the_votes_on(tmp_path: Path):
+    (tmp_path / "sources.md").write_text("")
+    (tmp_path / "reactions.jsonl").write_text('{"url": "https://ex.com/a", "title": "A", "vote": -1}\n')
+    now = datetime(2026, 11, 17, 6, 5, tzinfo=UTC)
+    result = collect(tmp_path / "sources.md", tmp_path, now, reactions=tmp_path / "reactions.jsonl")
+    assert (result["liked"], result["disliked"]) == ([], ["A"])

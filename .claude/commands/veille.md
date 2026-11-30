@@ -8,10 +8,13 @@ Write a tech watch digest. Arguments: $ARGUMENTS
 1. Run `uv run techwatch-fetch` from the repository root; if the arguments hold a date,
    run `uv run techwatch-fetch --since <that date>`. It prints JSON: the recent items of
    every feed in `sources.md` that no earlier digest already proposed, the feeds that
-   failed, `covered_stories`, the titles of the items of the last 14 days of digests, and
-   `digest`, the file to write.
+   failed, `covered_stories`, the titles of the items of the last 14 days of digests,
+   `liked` and `disliked`, the titles of the latest items the person voted 👍 or 👎 on
+   (with their note, if any), and `digest`, the file to write.
 2. Read `profil.md`: it is the filter. Keep only what matches its interests and its stack,
-   and drop what its "Ce que je ne veux pas" section excludes. Any other text in the
+   and drop what its "Ce que je ne veux pas" section excludes. Then use the votes to
+   rank and to decide close calls: favour items like those in `liked`, demote items like
+   those in `disliked`. A vote never lets in what the profile excludes. Any other text in the
    arguments (neither the date nor `--unattended`) is a focus for this run only, such as
    "regarde en particulier le monitoring Java": rank first the items that match it, still
    within the profile's exclusions. If few or none match, say so rather than stretching it.

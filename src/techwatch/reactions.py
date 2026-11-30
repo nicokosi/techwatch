@@ -22,8 +22,8 @@ def record(file: Path, url: str, vote: int, title: str = "", note: str = "", day
         out.write(start + json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def votes(file: Path) -> dict[str, int]:
-    """The vote that counts for each URL; URLs whose last vote is 0 are left out."""
+def _last_entries(file: Path) -> dict[str, dict]:
+    """The vote that counts for each URL, oldest first."""
     if not file.exists():
         return {}
     last = {}
@@ -32,10 +32,28 @@ def votes(file: Path) -> dict[str, int]:
             continue
         try:
             entry = json.loads(line)
-            last[entry["url"]] = entry["vote"]
+            url, _ = entry["url"], entry["vote"]
+            last.pop(url, None)  # a new vote moves the URL to the end
+            last[url] = entry
         except (ValueError, KeyError, TypeError):
             print(f"{file}:{number}: not a vote, skipped", file=sys.stderr)
-    return {url: vote for url, vote in last.items() if vote}
+    return last
+
+
+def votes(file: Path) -> dict[str, int]:
+    """The vote that counts for each URL; URLs whose last vote is 0 are left out."""
+    return {url: entry["vote"] for url, entry in _last_entries(file).items() if entry["vote"]}
+
+
+def voted_titles(file: Path, limit: int = 30) -> dict[str, list[str]]:
+    """The latest liked and disliked items, newest first, for /veille to rank by."""
+    titles: dict[str, list[str]] = {"liked": [], "disliked": []}
+    for url, entry in reversed(_last_entries(file).items()):
+        side = {1: "liked", -1: "disliked"}.get(entry["vote"])
+        if side and len(titles[side]) < limit:
+            text = entry.get("title") or url
+            titles[side].append(f"{text} — {entry['note']}" if entry.get("note") else text)
+    return titles
 
 
 def main() -> int:
