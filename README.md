@@ -23,7 +23,8 @@ sources.md ──> techwatch-fetch ──> JSON of new items ──> /veille (Cl
    another URL is not proposed again.
 3. **Write.** Each item gets a two-sentence summary and a "why it matters to you" line
    tied to the profile. For a release, a deprecation or a vulnerability, `techwatch-stack`
-   tells which of your repositories use it and in which version, so the line names them. Feeds that failed are listed at the end, so `sources.md` can be
+   tells which of your repositories use it and in which version, so the line names them. A
+   vulnerability that hits one of them also opens the digest, in an "À faire" section. Feeds that failed are listed at the end, so `sources.md` can be
    fixed.
 4. **Publish.** `scripts/keep.sh` commits the digest and pushes it. Run by hand, `/veille`
    first asks whether to keep the digest; the daily job, `scripts/daily.sh`, keeps it
