@@ -5,11 +5,11 @@
 // The search field lists the items of every digest that hold its text.
 
 import { View, div } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input, TextView, Scrollbar } from "gpui-base";
+import { v_flex, h_flex, InputState, Input, TextView, Scrollbar, Link } from "gpui-base";
 import { run, props, closeOverlay, theme, exec, appHome, readTextFile, spaces } from "herdr";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ITEM_RE = /^## \d+\. \[(.+)\]\((\S+)\)\s*$/m; // URLs hold no space, but may hold parentheses
+const ITEM_RE = /^## (\d+)\. \[(.+)\]\((\S+)\)\s*$/m; // URLs hold no space, but may hold parentheses
 
 // overflow_*_scrollbar() follows the theme, which hides the bar until a scroll; a paired bar can always show.
 const scrollArea = (id, content) => v_flex().relative().min_h(0)
@@ -17,9 +17,10 @@ const scrollArea = (id, content) => v_flex().relative().min_h(0)
   .child(Scrollbar.vertical(id).mode("always").absolute().inset_0());
 
 // The digest cut at its `## ` headings: items carry their title and URL, so they can be voted on.
+// The heading leaves the markdown: TextView draws its links without a pointer cursor.
 const sectionsOf = (text) => text.split(/\n(?=## )/).map((part) => {
   const m = part.match(ITEM_RE);
-  return { text: part, title: m?.[1], url: m?.[2] };
+  return m ? { text: part, body: part.replace(ITEM_RE, ""), num: m[1], title: m[2], url: m[3] } : { text: part };
 });
 
 // Case and accents ignored: "sante" finds "santé".
@@ -177,7 +178,9 @@ export default class TechWatch extends View {
         .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.vote(section, vote, cx)).child(glyph);
     };
     return v_flex().gap(4)
-      .child(TextView.markdown(`tw-md-${key}`, section.text).selectable(true))
+      .when(Boolean(section.url), (el) => el.child(Link.new(`tw-link-${key}`).href(section.url)
+        .cursor_pointer().hover((s) => s.underline()).text_size(16).font_semibold().child(`${section.num}. ${section.title}`)))
+      .child(TextView.markdown(`tw-md-${key}`, section.body ?? section.text).selectable(true))
       .when(Boolean(section.url), (el) => el.child(h_flex().gap(6)
         .child(chip(1, "👍", "done"))
         .child(chip(-1, "👎", "blocked"))));
