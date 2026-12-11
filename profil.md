@@ -13,19 +13,25 @@ agents de code au quotidien.
 
 <!-- Les langages, frameworks et outils dont une nouvelle version te demande une action. -->
 - **Langages et frameworks** : Java, Spring Boot, Angular.
-- **Outillage** : Docker / Compose, GitHub Actions, mise.
+- **Outillage** : Docker / Compose, GitHub Actions, mise, Gradle (Kotlin DSL), OpenRewrite.
 
 ## Ce qui m'intéresse
 
 <!-- Numérote tes centres d'intérêt, du plus important au moins important. -->
 1. **Ma stack** : nouvelles versions majeures, fonctionnalités et dépréciations qui
-   demandent une action de ma part.
-2. **Dev agentique** : agents de code, MCP, retours d'expérience concrets.
-3. **Architecture** : patterns, retours d'expérience de production.
-3. **Sécurité** : failles qui touchent ma stack, supply chain, alertes critiques.
+   demandent une action de ma part. JDK (nouvelles LTS, virtual threads, GraalVM),
+   Spring Boot / Spring AI.
+2. **Dev agentique** : agents de code, MCP, retours d'expérience concrets ; skills
+   d'agents, serveurs MCP pour le code (LSP, mémoire), sécurité des MCP.
+3. **Sécurité** : failles qui touchent ma stack, supply chain, alertes critiques ;
+   prompt injection et sécurité des agents.
 4. **IA / LLM** : nouveaux modèles et leurs vraies capacités, évaluation, coûts.
-
+5. **Architecture** : patterns, retours d'expérience de production.
+6. **Outillage du développeur** (priorité basse) : CLI, terminal, éditeurs.
 
 ## Ce que je ne veux pas
 
 - Les listicles, « 10 tips », tutoriels débutants, contenus marketing ou sponsorisés.
+- Rust et TypeScript, sauf s'ils touchent directement ma stack.
+- Les annonces d'événements et de meetups (ParisJUG, Devoxx, DevLille…), sauf si elles
+  apportent du contenu technique.
