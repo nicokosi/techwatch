@@ -21,13 +21,14 @@ agents de code au quotidien.
 1. **Ma stack** : nouvelles versions majeures, fonctionnalités et dépréciations qui
    demandent une action de ma part. JDK (nouvelles LTS, virtual threads, GraalVM),
    Spring Boot / Spring AI.
-2. **Dev agentique** : agents de code, MCP, retours d'expérience concrets ; skills
+2. **Autres stacks qui m'intéressent** de loin : Rust, Go, javascript et Zig que je n'utilise pas mais j'aime bien suivre "dans les grandes lignes".
+3. **Dev agentique** : agents de code, MCP, retours d'expérience concrets ; skills
    d'agents, serveurs MCP pour le code (LSP, mémoire), sécurité des MCP.
-3. **Sécurité** : failles qui touchent ma stack, supply chain, alertes critiques ;
+4. **Sécurité** : failles qui touchent ma stack, supply chain, alertes critiques ;
    prompt injection et sécurité des agents.
-4. **IA / LLM** : nouveaux modèles et leurs vraies capacités, évaluation, coûts.
-5. **Architecture** : patterns, retours d'expérience de production.
-6. **Outillage du développeur** (priorité basse) : CLI, terminal, éditeurs.
+5. **IA / LLM** : nouveaux modèles et leurs vraies capacités, évaluation, coûts.
+6. **Architecture** : patterns, retours d'expérience de production.
+7. **Outillage du développeur** (priorité basse) : CLI, terminal, éditeurs.
 
 ## Ce que je ne veux pas
 
