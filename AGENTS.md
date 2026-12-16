@@ -48,7 +48,9 @@ deploy/systemd/             user service and timer
 herdr/techwatch/            Herdr mod: browse digests, start a run
 ```
 
-A URL that appears in any digest is never proposed again: `fetch.py` reads them back. The
+A URL that appears in any digest is never proposed again: `fetch.py` reads them back. When
+`/veille` replaces a feed's article with a better one found on the web, the `Repéré via`
+line keeps the feed's URL for that reason. The
 same story under another URL is caught by `/veille`, which compares against the titles of
 the last 14 days of digests (`covered_stories`).
 Renaming or rewriting old digests therefore changes what gets proposed.

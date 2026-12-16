@@ -21,6 +21,8 @@ sources.md ──> techwatch-fetch ──> JSON of new items ──> /veille (Cl
    stack, what you want and what you don't) and picks between 5 and 10 items. It also
    receives the titles of the last 14 days of digests, so a story already covered under
    another URL is not proposed again.
+   When a picked item is second-hand, paywalled or too thin, it searches the web for the
+   official announcement or a fuller article, and keeps the feed's link under it.
 3. **Write.** Each item gets a two-sentence summary and a "why it matters to you" line
    tied to the profile. For a release, a deprecation or a vulnerability, `techwatch-stack`
    tells which of your repositories use it and in which version, so the line names them. A
@@ -125,8 +127,8 @@ Then bind a key in `~/.config/herdr-app/keys.json`, under `global`:
 ## Things to know
 
 - **Permissions.** `.claude/settings.json` lets `/veille` run the fetcher and
-  `scripts/keep.sh`, read files, edit `digests/` and fetch web pages. Nothing else runs
-  without a prompt, and `keep.sh` commits nothing but an existing file of `digests/` and
+  `scripts/keep.sh`, read files, edit `digests/`, search the web and fetch pages. Nothing
+  else runs without a prompt, and `keep.sh` commits nothing but an existing file of `digests/` and
   `reactions.jsonl`.
 - **History drives the dedup.** Renaming or rewriting old digests changes what gets
   proposed next.
