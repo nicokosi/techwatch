@@ -7,7 +7,8 @@
       "Bash(uv run techwatch-stack:*)",
       "Read",
       "Edit(digests/**)",
-      "WebFetch"
+      "WebFetch",
+      "WebSearch"
     ]
   }
 }
