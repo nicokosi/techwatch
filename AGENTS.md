@@ -28,6 +28,23 @@ claude "/veille monitoring Java"  # the same, ranking first what matches this fo
 
 Run one test: `uv run pytest tests/test_fetch.py -k atom`. Tests need no network.
 
+## Template updates
+
+This repository was created from `Jin66/techwatch-template`, remote `upstream` (push
+disabled). Its history is already merged, so updates are one command:
+
+```sh
+git fetch upstream && git merge upstream/main
+```
+
+A fresh clone lacks the remote: `git remote add upstream
+https://github.com/Jin66/techwatch-template.git` (remotes are not cloned).
+
+The one-time `-s ours` merge of the README's "Getting the template's updates" marks
+every template commit up to its target as applied without applying any. Aim it at the
+template commit the repository was created from (the one whose tree equals our first
+commit), never at a later `upstream/main`: what came in between would be lost for good.
+
 ## Layout
 
 ```
